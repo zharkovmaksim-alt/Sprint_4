@@ -29,9 +29,32 @@ public class OrderPage {
         driver.findElement(addressField).sendKeys(address);
         driver.findElement(metroField).sendKeys(metro);
         driver.findElement(phoneField).sendKeys(phone);
+    }
 
+    public OrderPageSecond clickNextAndGoToSecondPage() {
         WebElement nextButtonElement = new WebDriverWait(driver, Duration.ofSeconds(5))
                 .until(ExpectedConditions.elementToBeClickable(nextButton));
+
+        // Первый клик
         ((JavascriptExecutor) driver).executeScript("arguments[0].click();", nextButtonElement);
+
+        // Небольшая пауза
+        try {
+            Thread.sleep(500);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        // Второй клик — обходим баг в Chrome
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", nextButtonElement);
+
+        // Ждём появления заголовка "Про аренду"
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.textToBePresentInElementLocated(
+                        By.xpath(".//div[contains(@class, 'Order_Header__BZXOb')]"),
+                        "Про аренду"
+                ));
+
+        return new OrderPageSecond(driver);
     }
 }
